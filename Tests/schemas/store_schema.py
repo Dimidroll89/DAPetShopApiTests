@@ -17,5 +17,6 @@ ORDER_SCHEMA = {
 
 INVENTORY_SCHEMA = {
     "type": "object",
-    "additionalProperties": {"type": "integer"},   # любые ключи, значения - целые числа
+    "propertyNames": {"enum": ["placed", "approved", "delivered"]},
+    "additionalProperties": {"type": "integer"},
 }

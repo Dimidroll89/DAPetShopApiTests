@@ -10,28 +10,6 @@ BASE_URL = "https://petstore.swagger.rv-school.ru/api/v3"
 
 @allure.feature("Store")
 class TestStore:
-    @allure.title("Размещение заказа")
-    def test_place_order(self):
-        with allure.step("Подготовка данных для создания заказа"):
-            payload = {
-                "id": 1,
-                "petId": 1,
-                "quantity": 1,
-                "status": "placed",
-                "complete": True,
-            }
-
-        with allure.step("Отправка запроса на создание заказа"):
-            response = requests.post(url=f"{BASE_URL}/store/order", json=payload)
-            response_json = response.json()
-
-        with allure.step("Проверка статуса ответа и валидация JSON-схемы"):
-            assert response.status_code == 200, "Код ответа не совпал с ожидаемым"
-            jsonschema.validate(response_json, ORDER_SCHEMA)
-
-        with allure.step("Проверка параметров заказа в ответе"):
-            for key in ("id", "petId", "quantity", "status", "complete"):
-                assert response_json[key] == payload[key], f"Поле {key} не совпадает с ожидаемым"
 
     @allure.title("Получение информации о заказе по ID")
     def test_get_order_by_id(self, create_order):
@@ -102,6 +80,6 @@ class TestStore:
             if expected_status_code == 200:
                 response_json = response.json()
                 jsonschema.validate(response_json, ORDER_SCHEMA)
-                assert response_json['status'] == payload["status"], "Статус не совпал с ожидаемым"
-
+                for key in ("id", "petId", "quantity", "status", "complete"):
+                    assert response_json[key] == payload[key], f"Поле {key} не совпадает с ожидаемым"
 
