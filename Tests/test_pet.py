@@ -1,4 +1,5 @@
 import allure
+import pytest
 import requests
 import jsonschema
 
@@ -134,6 +135,27 @@ class TestPet:
         with allure.step("отправка запроса на получение информиции о удаленном питомце по ID"):
             response = requests.get(url=f"{BASE_URL}/pet/{pet_id}")
             assert response.status_code == 404, "код ответа не совпал с ожидаемым"
+
+    @allure.title("получение списка питомцев по статусу")
+    @pytest.mark.parametrize("status, expected_status_code", [
+                            ("available",200),
+                            ("pending", 200),
+                            ("sold",200),
+                            ("abracadabra", 400),
+                            ("", 400)
+                            ])
+
+
+    def test_get_pets_by_status(self,status,expected_status_code):
+        with allure.step(f"отправка запроса на получение питомцев по статусу {status}"):
+            response = requests.get(url=f"{BASE_URL}/pet/findByStatus", params={"status": status})
+
+        with allure.step("проверка статуса ответа и формата данных"):
+            assert response.status_code == expected_status_code, "код ответа не совпал с ожидаемым"
+            if expected_status_code == 200:
+                assert isinstance(response.json(), list), "формат данных не соответствует ожидаемому"
+
+
 
 
 
